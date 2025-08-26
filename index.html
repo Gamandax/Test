@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WRD Style Lua Obfuscator</title>
+  <style>
+    body { background:#111; color:#fff; font-family:monospace; text-align:center; padding:20px; }
+    textarea { width:90%; height:200px; background:#222; color:#0f0; border:none; padding:10px; }
+    button { padding:10px 20px; background:#0af; border:none; color:#fff; font-weight:bold; margin-top:10px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h2>WRD Style Lua Obfuscator</h2>
+  <textarea id="input">// Paste your Lua script here</textarea><br>
+  <button onclick="obfuscate()">Obfuscate</button>
+
+  <script>
+    function randomJunk() {
+      let parts = [
+        "then","if","not","pair","newproxy","getmetatable","do","end","return","while","for","local",
+        "function","ipairs","next","pcall","xpcall","rawget","rawset","setmetatable","type","tostring",
+        "coroutine","yield","resume","assert","select","unpack","math","table","string","debug","getfenv"
+      ];
+      let trolls = [
+        '-- Wait are you impostor!?',
+        '-- Oh fiber WAAAAAAA!',
+        '-- Your Cocked',
+        '-- Bro stop looking here',
+        '-- FBI OPEN UP!',
+        '-- Sus moment detected',
+        '-- Hello from the other side'
+      ];
+      let junk = "";
+      for (let i = 0; i < 3000; i++) {
+        // 20% chance troll line instead of junk
+        if (Math.random() < 0.2) {
+          junk += trolls[Math.floor(Math.random() * trolls.length)];
+        } else {
+          let mathExpr = "(" + Math.floor(Math.random()*999999) + "+" + Math.floor(Math.random()*999999) + ")";
+          let word = parts[Math.floor(Math.random()*parts.length)];
+          junk += mathExpr + word;
+        }
+      }
+      return junk;
+    }
+
+    function escapeToCharCodes(str) {
+      return str.split("").map(c => "\\" + c.charCodeAt(0)).join("");
+    }
+
+    function obfuscate() {
+      let code = document.getElementById("input").value;
+      let payload = escapeToCharCodes(code);
+
+      let output = `--[[ v1.0.0 https://wearedevs.net/obfuscator ]]
+return(function()
+    local A = (123456/123456) + (98765-98764)
+    local ${randomVar()} = {"x9a","LL9","QwErTy","Zz0"}
+    local function wrap(v) return v end
+    local raw = "${payload}"
+    return loadstring(raw)()
+end)()
+${randomJunk()}`;
+
+      let blob = new Blob([output], {type: "text/plain"});
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "obfuscated.lua";
+      link.click();
+    }
+
+    function randomVar() {
+      let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      let name = "";
+      for (let i = 0; i < 6; i++) {
+        name += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return name;
+    }
+  </script>
+</body>
+</html>
